@@ -1,0 +1,150 @@
+local P,SG,WS,LS,RS=game:GetService("Players").LocalPlayer,game:GetService("StarterGui"),game:GetService("Workspace"),game:GetService("Lighting"),game:GetService("RunService")
+_G.FixCache=_G.FixCache or {}
+local function noti(t,d)pcall(function()SG:SetCore("SendNotification",{Title=t,Text=d or"",Duration=3})end)end
+local function applyFix(lv)
+local c=0
+if lv>=1 then
+for _,v in pairs(WS:GetDescendants())do
+if(v:IsA("ParticleEmitter")or v:IsA("Fire")or v:IsA("Smoke")or v:IsA("Sparkles")or v:IsA("Trail")or v:IsA("Beam")or v:IsA("Attachment")or v:IsA("Texture"))and not _G.FixCache[v]then
+pcall(function()v:Destroy()end);_G.FixCache[v]=true;c=c+1
+end end end
+if lv>=2 then
+for _,v in pairs(LS:GetChildren())do
+if(v:IsA("Sky")or v:IsA("Clouds")or v:IsA("Atmosphere")or v:IsA("BloomEffect")or v:IsA("BlurEffect")or v:IsA("SunRaysEffect")or v:IsA("ColorCorrectionEffect")or v:IsA("DepthOfFieldEffect"))and not _G.FixCache[v]then
+pcall(function()v:Destroy()end);_G.FixCache[v]=true;c=c+1
+end end end
+if lv>=3 then
+pcall(function()LS.Ambient=Color3.fromRGB(255,255,255);LS.Brightness=10;LS.GlobalShadows=false;LS.FogEnd=100000;LS.FogStart=0 end)
+end
+noti("Fix Lag Cấp "..lv,"Cam on ban da dung Fix Lag! Da xoa: "..c)
+end
+local function setFont(style)
+local fonts={
+mc=Enum.Font.Arcade,
+round=Enum.Font.GothamSemibold,
+thin=Enum.Font.Gotham,
+hand=Enum.Font.SourceSans,
+block=Enum.Font.Fantasy,
+mono=Enum.Font.Code,
+garamond=Enum.Font.Garamond,
+special=Enum.Font.SpecialElite,
+oswald=Enum.Font.Oswald,
+fredoka=Enum.Font.FredokaOne
+}
+local f=fonts[style]or Enum.Font.Arcade
+for _,v in pairs(P:WaitForChild("PlayerGui"):GetDescendants())do
+if v:IsA("TextLabel")or v:IsA("TextButton")or v:IsA("TextBox")then pcall(function()v.Font=f end)end
+end end
+local function toggleFPS()
+if _G.FPSConn then
+_G.FPSConn:Disconnect();_G.FPSConn=nil
+if _G.FPSLabel then _G.FPSLabel:Destroy();_G.FPSLabel=nil end
+return
+end
+local l=Instance.new("TextLabel",P.PlayerGui)
+l.Size,l.Position,l.BackgroundTransparency=UDim2.new(0,80,0,25),UDim2.new(1,-90,0,10),1
+l.TextColor3,l.TextSize,l.Font,l.TextXAlignment=Color3.fromRGB(0,255,0),16,Enum.Font.Arcade,Enum.TextXAlignment.Right
+_G.FPSLabel=l
+local fc,lt=0,tick()
+_G.FPSConn=RS.RenderStepped:Connect(function()
+fc=fc+1
+if tick()-lt>=1 then if _G.FPSLabel then _G.FPSLabel.Text="FPS: "..fc end;fc=0;lt=tick()end
+end)
+end
+local function runQuantum()
+local g=Instance.new("ScreenGui",P.PlayerGui)
+local f=Instance.new("Frame",g)
+f.Size,f.Position,f.BackgroundColor3=UDim2.new(0,260,0,110),UDim2.new(0.5,-130,0.5,-55),Color3.fromRGB(20,20,30)
+local t=Instance.new("TextLabel",f)
+t.Size,t.Text,t.TextColor3,t.Font,t.BackgroundTransparency=UDim2.new(1,0,0,30),"ENTER KEY",Color3.fromRGB(255,215,0),Enum.Font.Arcade,1
+local b=Instance.new("TextBox",f)
+b.Size,b.Position,b.BackgroundColor3,b.TextColor3,b.PlaceholderText,b.Font=UDim2.new(0.8,0,0,25),UDim2.new(0.1,0,0,35),Color3.fromRGB(40,40,50),Color3.fromRGB(255,255,255),"Key...",Enum.Font.Arcade
+local cf=Instance.new("TextButton",f)
+cf.Size,cf.Position,cf.BackgroundColor3,cf.Text,cf.Font=UDim2.new(0.4,0,0,25),UDim2.new(0.08,0,0,70),Color3.fromRGB(0,150,0),"OK",Enum.Font.Arcade
+local ca=Instance.new("TextButton",f)
+ca.Size,ca.Position,ca.BackgroundColor3,ca.Text,ca.Font=UDim2.new(0.4,0,0,25),UDim2.new(0.52,0,0,70),Color3.fromRGB(150,0,0),"CANCEL",Enum.Font.Arcade
+cf.MouseButton1Click:Connect(function()
+if b.Text=="dhuy"then
+g:Destroy();noti("Loading...","QuantumOnyx")
+loadstring(game:HttpGet("https://raw.githubusercontent.com/flazhy/QuantumOnyx/refs/heads/main/QuantumOnyx.lua"))()
+else noti("Wrong Key","")end
+end)
+ca.MouseButton1Click:Connect(function()g:Destroy()end)
+setFont("mc")
+end
+local function runGravity()
+noti("Loading...","Gravity Hub Blox Fruit")
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Dev-GravityHub/BloxFruit/refs/heads/main/Main.lua"))()
+end
+local gui=Instance.new("ScreenGui",P:WaitForChild("PlayerGui"))
+gui.ResetOnSpawn=false
+local btn=Instance.new("TextButton",gui)
+btn.Size,btn.Position,btn.BackgroundColor3,btn.Text,btn.TextColor3,btn.Font,btn.TextSize=UDim2.new(0,45,0,45),UDim2.new(0,10,0,10),Color3.fromRGB(255,255,255),"DHUY",Color3.fromRGB(0,0,0),Enum.Font.Arcade,12
+local corner=Instance.new("UICorner",btn)
+corner.CornerRadius=UDim.new(0,10)
+local bDragStart,bDragPos,bDragging=nil,nil,false
+btn.InputBegan:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+bDragStart,bDragPos,bDragging=i.Position,btn.Position,false
+end end)
+btn.InputChanged:Connect(function(i)
+if bDragStart and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then
+local d=i.Position-bDragStart
+if math.abs(d.X)>5 or math.abs(d.Y)>5 then bDragging=true end
+btn.Position=UDim2.new(bDragPos.X.Scale,bDragPos.X.Offset+d.X,bDragPos.Y.Scale,bDragPos.Y.Offset+d.Y)
+end end)
+btn.InputEnded:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+bDragStart=nil
+end end)
+local menu=Instance.new("Frame",gui)
+menu.Size,menu.Position,menu.BackgroundColor3,menu.Visible=UDim2.new(0.85,0,0,55),UDim2.new(0.075,0,0.1,0),Color3.fromRGB(255,255,255),false
+local mCorner=Instance.new("UICorner",menu)
+mCorner.CornerRadius=UDim.new(0,8)
+local bar=Instance.new("Frame",menu)
+bar.Size,bar.BackgroundColor3=UDim2.new(1,0,0,18),Color3.fromRGB(220,220,220)
+local bCorner=Instance.new("UICorner",bar)
+bCorner.CornerRadius=UDim.new(0,8)
+local title=Instance.new("TextLabel",bar)
+title.Size,title.Position,title.Text,title.TextColor3,title.Font,title.BackgroundTransparency=UDim2.new(0.7,0,1,0),UDim2.new(0,8,0,0),"DHUY LOADER",Color3.fromRGB(0,0,0),Enum.Font.Arcade,1
+local cl=Instance.new("TextButton",bar)
+cl.Size,cl.Position,cl.BackgroundColor3,cl.Text,cl.TextColor3,cl.Font=UDim2.new(0,18,0,18),UDim2.new(1,-18,0,0),Color3.fromRGB(200,50,50),"X",Color3.fromRGB(255,255,255),Enum.Font.Arcade
+local dragStart,dragPos
+bar.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dragStart,dragPos=i.Position,menu.Position end end)
+bar.InputChanged:Connect(function(i)if dragStart and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local d=i.Position-dragStart;menu.Position=UDim2.new(dragPos.X.Scale,dragPos.X.Offset+d.X,dragPos.Y.Scale,dragPos.Y.Offset+d.Y)end end)
+local cont=Instance.new("ScrollingFrame",menu)
+cont.Size,cont.Position,cont.BackgroundTransparency,cont.CanvasSize=UDim2.new(1,-10,1,-22),UDim2.new(0,5,0,20),1,UDim2.new(0,1300,0,0)
+cont.ScrollBarThickness=3
+local lay=Instance.new("UIListLayout",cont)
+lay.FillDirection=Enum.FillDirection.Horizontal
+lay.Padding=UDim.new(0,5)
+local function makeBtn(txt,col,func)
+local b=Instance.new("TextButton",cont)
+b.Size,b.BackgroundColor3,b.Text,b.TextColor3,b.Font=UDim2.new(0,105,1,-4),col,txt,Color3.fromRGB(255,255,255),Enum.Font.Arcade
+local btnC=Instance.new("UICorner",b)
+btnC.CornerRadius=UDim.new(0,6)
+b.MouseButton1Click:Connect(func)
+return b
+end
+makeBtn("QUANTUM",Color3.fromRGB(200,100,50),runQuantum)
+makeBtn("GRAVITY HUB",Color3.fromRGB(150,50,200),runGravity)
+makeBtn("FIX 1",Color3.fromRGB(60,140,60),function()applyFix(1)end)
+makeBtn("FIX 2",Color3.fromRGB(140,140,50),function()applyFix(2)end)
+makeBtn("FIX 3",Color3.fromRGB(180,120,40),function()applyFix(3)end)
+makeBtn("TOGGLE FPS",Color3.fromRGB(50,120,180),toggleFPS)
+makeBtn("FONT MC",Color3.fromRGB(80,160,160),function()setFont("mc")end)
+makeBtn("FONT ROUND",Color3.fromRGB(160,100,160),function()setFont("round")end)
+makeBtn("FONT GARAMOND",Color3.fromRGB(100,180,120),function()setFont("garamond")end)
+makeBtn("FONT OSWALD",Color3.fromRGB(200,120,80),function()setFont("oswald")end)
+makeBtn("FONT FREDOKA",Color3.fromRGB(220,100,140),function()setFont("fredoka")end)
+btn.MouseButton1Click:Connect(function()
+if not bDragging then menu.Visible=not menu.Visible end
+end)
+cl.MouseButton1Click:Connect(function()menu.Visible=false end)
+pcall(function()
+applyFix(3)
+setFont("mc")
+noti("XIN CHAO!","Chao mung ban den voi DHUY Loader!")
+task.wait(2.5)
+noti("CAM ON!","Cam on ban da su dung Fix Lag cua DHUY!")
+end)
